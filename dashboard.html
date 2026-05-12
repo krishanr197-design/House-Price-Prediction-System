@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row mb-4 fade-in-up">
+    <div class="col-8">
+        <h2 class="fw-bold">
+            <i class="bi bi-speedometer2 me-2 text-primary"></i>Your Prediction Dashboard
+        </h2>
+        <p class="text-muted mb-0">Track and analyze your house price predictions</p>
+    </div>
+    <div class="col-4 text-end">
+        <a href="/predict/" class="btn btn-primary me-2">
+            <i class="bi bi-plus-circle me-1"></i> New Prediction
+        </a>
+        <a href="/export/" class="btn btn-success">
+            <i class="bi bi-download me-1"></i> Export Data
+        </a>
+    </div>
+</div>
+
+{% if predictions %}
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="card border-0 shadow-lg bg-gradient-primary text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h6 class="mb-0">Total Predictions</h6>
+                            <h3 class="fw-bold mb-0">{{ predictions|length }}</h3>
+                        </div>
+                        <div class="opacity-50">
+                            <i class="bi bi-graph-up display-4"></i>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar bg-white bg-opacity-50" style="width: 75%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.2s;">
+            <div class="card border-0 shadow-lg bg-gradient-success text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h6 class="mb-0">Average Price</h6>
+                            <h3 class="fw-bold mb-0">₹{% for p in predictions %}{% if forloop.first %}{{ p.predicted_price|floatformat:0 }}{% endif %}{% endfor %}</h3>
+                        </div>
+                        <div class="opacity-50">
+                            <i class="bi bi-currency-rupee display-4"></i>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar bg-white bg-opacity-50" style="width: 60%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.3s;">
+            <div class="card border-0 shadow-lg bg-gradient-info text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h6 class="mb-0">Most Used Model</h6>
+                            <h3 class="fw-bold mb-0">RF</h3>
+                        </div>
+                        <div class="opacity-50">
+                            <i class="bi bi-cpu display-4"></i>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar bg-white bg-opacity-50" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.4s;">
+            <div class="card border-0 shadow-lg bg-gradient-warning text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h6 class="mb-0">Latest Prediction</h6>
+                            <h3 class="fw-bold mb-0">₹{{ predictions.0.predicted_price|floatformat:0 }}</h3>
+                        </div>
+                        <div class="opacity-50">
+                            <i class="bi bi-clock-history display-4"></i>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar bg-white bg-opacity-50" style="width: 90%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Predictions Table -->
+<div class="card shadow-lg border-0 fade-in-up" style="animation-delay: 0.5s;">
+    <div class="card-header bg-gradient-primary text-white border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-table me-2"></i>Recent Predictions
+            </h5>
+            <span class="badge bg-white text-primary">{{ predictions|length }} Total</span>
+        </div>
+    </div>
+    
+    {% if predictions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="bi bi-calendar3 me-1"></i>Date</th>
+                        <th><i class="bi bi-rulers me-1"></i>Area</th>
+                        <th><i class="bi bi-door-open me-1"></i>Bed</th>
+                        <th><i class="bi bi-droplet me-1"></i>Bath</th>
+                        <th><i class="bi bi-building me-1"></i>Floors</th>
+                        <th><i class="bi bi-car-front me-1"></i>Parking</th>
+                        <th><i class="bi bi-calendar3 me-1"></i>Age</th>
+                        <th><i class="bi bi-geo-alt me-1"></i>Location</th>
+                        <th><i class="bi bi-currency-rupee me-1"></i>Price</th>
+                        <th><i class="bi bi-robot me-1"></i>Model</th>
+                        <th><i class="bi bi-gear me-1"></i>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in predictions %}
+                    <tr class="fade-in-up" style="animation-delay: 0.{{ forloop.counter }}s;">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock text-muted me-2"></i>
+                                <div>
+                                    <div class="fw-bold">{{ p.created_at|date:"M d, Y" }}</div>
+                                    <small class="text-muted">{{ p.created_at|date:"H:i" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark fw-bold">{{ p.area|floatformat:0 }} sqft</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-door-open text-primary me-1"></i>
+                                {{ p.bedrooms }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-droplet text-info me-1"></i>
+                                {{ p.bathrooms }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-building text-warning me-1"></i>
+                                {{ p.floors }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if p.parking %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Yes
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>No
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar3 text-muted me-1"></i>
+                                {{ p.age }} yrs
+                            </div>
+                        </td>
+                        <td>
+                            {% if p.location == 0 %}
+                                <span class="badge bg-info">
+                                    <i class="bi bi-tree me-1"></i>Rural
+                                </span>
+                            {% elif p.location == 1 %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-house me-1"></i>Suburban
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-building me-1"></i>Urban
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-bold text-primary">
+                                <i class="bi bi-currency-rupee me-1"></i>{{ p.predicted_price|floatformat:0 }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-gradient-primary text-white">
+                                <i class="bi bi-cpu me-1"></i>{{ p.get_model_used_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="#" class="btn btn-sm btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/delete/{{ p.id }}/" class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Are you sure you want to delete this prediction?')" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card-body text-center py-5">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 p-4">
+                    <i class="bi bi-house display-1 text-primary"></i>
+                </div>
+            </div>
+            <h4 class="fw-bold mb-3">No Predictions Yet</h4>
+            <p class="text-muted mb-4">Start by making your first house price prediction to see your analytics here.</p>
+            <a href="/predict/" class="btn btn-primary btn-lg pulse">
+                <i class="bi bi-plus-circle me-2"></i> Make Your First Prediction
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+{% if predictions %}
+<div class="row mt-4 g-3">
+    <div class="col-md-4">
+        <a href="/analytics/" class="card border-0 shadow-lg text-decoration-none h-100">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-graph-up-arrow display-4 text-primary"></i>
+                </div>
+                <h5 class="fw-bold text-dark">View Analytics</h5>
+                <p class="text-muted mb-0">Detailed insights and trends</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/model-comparison/" class="card border-0 shadow-lg text-decoration-none h-100">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-arrow-left-right display-4 text-success"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Compare Models</h5>
+                <p class="text-muted mb-0">Performance analysis</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/export/" class="card border-0 shadow-lg text-decoration-none h-100">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-download display-4 text-warning"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Export Data</h5>
+                <p class="text-muted mb-0">Download your predictions</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .bg-gradient-primary {
+        background: var(--primary-gradient) !important;
+    }
+    .bg-gradient-success {
+        background: var(--success-gradient) !important;
+    }
+    .bg-gradient-info {
+        background: var(--info-gradient) !important;
+    }
+    .bg-gradient-warning {
+        background: var(--secondary-gradient) !important;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+    }
+    
+    .btn-group .btn {
+        border-radius: 8px;
+        margin: 0 2px;
+    }
+    
+    .card:hover {
+        transform: translateY(-3px);
+        transition: all 0.3s ease;
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+
+{% endblock %}

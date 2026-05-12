@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Image-Based Property Analysis</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upload Form -->
+    <div class="col-md-6">
+        <div class="card shadow p-4">
+            <h4 class="mb-3">Upload Property Image</h4>
+            
+            <form id="imageForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Property Image</label>
+                    <input type="file" class="form-control" id="imageInput" name="image" accept="image/*" required>
+                    <div class="form-text">Upload a clear photo of the property for better analysis</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Area (sqft)</label>
+                    <input class="form-control" type="number" name="area" placeholder="2000" min="100" max="10000" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bedrooms</label>
+                    <input class="form-control" type="number" name="bedrooms" placeholder="3" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bathrooms</label>
+                    <input class="form-control" type="number" name="bathrooms" placeholder="2" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Floors</label>
+                    <input class="form-control" type="number" name="floors" placeholder="2" min="1" max="5" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parking</label>
+                    <select class="form-control" name="parking">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Age of House (years)</label>
+                    <input class="form-control" type="number" name="age" placeholder="5" min="0" max="100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <select class="form-control" name="location">
+                        <option value="2">Urban</option>
+                        <option value="1">Suburban</option>
+                        <option value="0">Rural</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" id="predictBtn">
+                    <i class="bi bi-camera"></i> Analyze & Predict
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-md-6">
+        <div id="resultsSection" style="display: none;">
+            <!-- Image Preview -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Property Image</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img id="imagePreview" class="img-fluid" style="max-height: 300px;">
+                </div>
+            </div>
+
+            <!-- Image Analysis -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Image Analysis</h5>
+                </div>
+                <div class="card-body" id="imageAnalysis">
+                    <!-- Analysis results will be shown here -->
+                </div>
+            </div>
+
+            <!-- Price Prediction -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Price Prediction</h5>
+                </div>
+                <div class="card-body" id="pricePrediction">
+                    <!-- Price results will be shown here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Initial State -->
+        <div id="initialState" class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-image display-1 text-muted"></i>
+                <h4 class="mt-3">AI-Powered Property Analysis</h4>
+                <p class="text-muted">Upload a property image to get advanced analysis including:</p>
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <h6>Image Quality Analysis</h6>
+                                <small class="text-muted">Brightness, contrast, and detail assessment</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <h6>Price Adjustment</h6>
+                                <small class="text-muted">AI-based price modification based on image</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.getElementById('imageForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    try {
+        // Get CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        const response = await fetch('/api/predict-image/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+            },
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayResults(result);
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+
+function displayResults(result) {
+    // Hide initial state and show results
+    document.getElementById('initialState').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    // Show image preview
+    const imagePreview = document.getElementById('imagePreview');
+    const imageFile = document.getElementById('imageInput').files[0];
+    if (imageFile) {
+        imagePreview.src = URL.createObjectURL(imageFile);
+    }
+    
+    // Display image analysis
+    const analysisHtml = `
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Image Dimensions:</strong><br>
+                ${result.image_analysis.width} × ${result.image_analysis.height}px
+            </div>
+            <div class="col-md-6">
+                <strong>Aspect Ratio:</strong><br>
+                ${result.image_analysis.aspect_ratio}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Brightness:</strong><br>
+                <div class="progress">
+                    <div class="progress-bar" style="width: ${result.image_analysis.brightness * 100}%">
+                        ${Math.round(result.image_analysis.brightness * 100)}%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <strong>Contrast:</strong><br>
+                <div class="progress">
+                    <div class="progress-bar bg-success" style="width: ${result.image_analysis.contrast * 100}%">
+                        ${Math.round(result.image_analysis.contrast * 100)}%
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Quality Score:</strong><br>
+                <div class="progress">
+                    <div class="progress-bar bg-info" style="width: ${result.image_analysis.quality_score * 100}%">
+                        ${Math.round(result.image_analysis.quality_score * 100)}%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <strong>Edge Density:</strong><br>
+                ${result.image_analysis.edge_density}
+            </div>
+        </div>
+    `;
+    document.getElementById('imageAnalysis').innerHTML = analysisHtml;
+    
+    // Display price prediction
+    const adjustmentPercentage = ((result.price_adjustment - 1) * 100).toFixed(1);
+    const adjustmentClass = adjustmentPercentage > 0 ? 'text-success' : 'text-danger';
+    
+    const priceHtml = `
+        <div class="text-center mb-3">
+            <h3>₹${result.predicted_price.toLocaleString()}</h3>
+            <p class="text-muted">Final Predicted Price</p>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <small class="text-muted">Base Price:</small><br>
+                <strong>₹${result.original_price.toLocaleString()}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted">Image Adjustment:</small><br>
+                <strong class="${adjustmentClass}">${adjustmentPercentage > 0 ? '+' : ''}${adjustmentPercentage}%</strong>
+            </div>
+        </div>
+        
+        <div class="alert alert-info">
+            <strong>AI Analysis:</strong> The image quality has ${adjustmentPercentage > 0 ? 'increased' : 'decreased'} the predicted price by ${Math.abs(adjustmentPercentage)}% based on property condition and presentation.
+        </div>
+    `;
+    document.getElementById('pricePrediction').innerHTML = priceHtml;
+}
+
+// Image preview on selection
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // You could show a small preview here if needed
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Analytics Dashboard</h2>
+    </div>
+</div>
+
+{% if no_data %}
+    <div class="alert alert-info">
+        <h4>No Data Available</h4>
+        <p>You haven't made any predictions yet. Start by <a href="/predict/">making a prediction</a> to see analytics here.</p>
+    </div>
+{% else %}
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Total Predictions</h5>
+                <h3>{{ total_predictions }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Average Price</h5>
+                <h3>₹{{ avg_price|floatformat:0 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Max Price</h5>
+                <h3>₹{{ max_price|floatformat:0 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5>Min Price</h5>
+                <h3>₹{{ min_price|floatformat:0 }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {{ model_plot|safe }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {{ location_plot|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {{ trend_plot|safe }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {{ importance_plot|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Performance Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Model Performance Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Average Price</th>
+                            <th>Predictions Count</th>
+                            <th>Price Range (Std Dev)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in model_stats %}
+                        <tr>
+                            <td>{{ stat.model_used|upper }}</td>
+                            <td>₹{{ stat.mean|floatformat:0 }}</td>
+                            <td>{{ stat.count }}</td>
+                            <td>₹{{ stat.std|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

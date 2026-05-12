@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Model Comparison</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Input Form -->
+    <div class="col-md-4">
+        <div class="card shadow p-4">
+            <h4 class="mb-3">Enter Property Details</h4>
+            
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Area (sqft)</label>
+                    <input class="form-control" type="number" name="area" placeholder="2000" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bedrooms</label>
+                    <input class="form-control" type="number" name="bedrooms" placeholder="3" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bathrooms</label>
+                    <input class="form-control" type="number" name="bathrooms" placeholder="2" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Floors</label>
+                    <input class="form-control" type="number" name="floors" placeholder="2" min="1" max="5" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parking</label>
+                    <select class="form-control" name="parking">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Age of House (years)</label>
+                    <input class="form-control" type="number" name="age" placeholder="5" min="0" max="100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <select class="form-control" name="location">
+                        <option value="2">Urban</option>
+                        <option value="1">Suburban</option>
+                        <option value="0">Rural</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    Compare All Models
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-md-8">
+        {% if predictions %}
+            <div class="row">
+                <!-- Comparison Chart -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            {{ comparison_plot|safe }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Results Table -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Prediction Results</h5>
+                            <small class="text-muted">Property: {{ input_data.area }} sqft, {{ input_data.bedrooms }} bed, {{ input_data.bathrooms }} bath</small>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>Predicted Price</th>
+                                        <th>Confidence</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for model, price in predictions.items %}
+                                    <tr>
+                                        <td><strong>{{ model }}</strong></td>
+                                        <td>₹{{ price|floatformat:2 }}</td>
+                                        <td>
+                                            {% if "Linear" in model %}
+                                                <span class="badge bg-info">High</span>
+                                            {% elif "Random" in model %}
+                                                <span class="badge bg-success">Very High</span>
+                                            {% elif "Gradient" in model %}
+                                                <span class="badge bg-success">Very High</span>
+                                            {% elif "XGBoost" in model %}
+                                                <span class="badge bg-success">Very High</span>
+                                            {% elif "SVM" in model %}
+                                                <span class="badge bg-warning">Medium</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Low</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                            <!-- Average Price -->
+                            <div class="alert alert-info mt-3">
+                                <strong>Average Prediction:</strong> 
+                                ₹{% for model, price in predictions.items %}{% if forloop.last %}{{ price|floatformat:2 }}{% endif %}{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="bi bi-graph-up display-1 text-muted"></i>
+                    <h4 class="mt-3">Compare ML Models</h4>
+                    <p class="text-muted">Enter property details on the left to see how different machine learning models predict house prices.</p>
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <h6>Linear Regression</h6>
+                                    <small class="text-muted">Fast, interpretable baseline</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <h6>Random Forest</h6>
+                                    <small class="text-muted">Robust ensemble method</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <h6>Gradient Boosting</h6>
+                                    <small class="text-muted">High accuracy predictor</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

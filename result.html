@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="text-center">
+    <div class="card shadow p-5">
+
+        <h2>🏡 Predicted House Price</h2>
+
+        <h1 class="text-success mt-3">
+            ₹ {{ price }}
+        </h1>
+
+        <p>Model Used: <b>{{ model }}</b></p>
+
+        <a href="/predict/" class="btn btn-primary mt-3">
+            Try Again
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

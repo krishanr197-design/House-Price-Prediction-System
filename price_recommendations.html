@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">AI Price Recommendations</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Input Form -->
+    <div class="col-md-4">
+        <div class="card shadow p-4">
+            <h4 class="mb-3">Get Smart Recommendations</h4>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Property Area (sqft)</label>
+                    <input class="form-control" type="number" name="area" placeholder="2000" min="100" max="10000" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bedrooms</label>
+                    <input class="form-control" type="number" name="bedrooms" placeholder="3" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bathrooms</label>
+                    <input class="form-control" type="number" name="bathrooms" placeholder="2" min="1" max="10" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Floors</label>
+                    <input class="form-control" type="number" name="floors" placeholder="2" min="1" max="5" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parking</label>
+                    <select class="form-control" name="parking">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Age of House (years)</label>
+                    <input class="form-control" type="number" name="age" placeholder="5" min="0" max="100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <select class="form-control" name="location">
+                        <option value="2">Urban</option>
+                        <option value="1">Suburban</option>
+                        <option value="0">Rural</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Budget Range</label>
+                    <select class="form-control" name="budget_type">
+                        <option value="low">Budget-Friendly</option>
+                        <option value="medium">Mid-Range</option>
+                        <option value="high">Premium</option>
+                        <option value="investment">Investment</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-lightbulb"></i> Get Recommendations
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-md-8">
+        {% if recommendations %}
+            <div class="row">
+                <!-- Main Recommendation Card -->
+                <div class="col-12 mb-4">
+                    <div class="card border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">AI Recommendation</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4>₹{{ recommendations.recommended_price|floatformat:0 }}</h4>
+                                    <p class="text-muted">Recommended Price</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar bg-success" style="width: {{ recommendations.confidence_percentage }}%">
+                                            {{ recommendations.confidence_percentage }}% Confidence
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <p><strong>Reasoning:</strong> {{ recommendations.reasoning }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Range Analysis -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Price Range Analysis</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <small class="text-muted">Minimum Price</small>
+                                <h5 class="text-success">₹{{ recommendations.price_range.min|floatformat:0 }}</h5>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">Recommended Price</small>
+                                <h5 class="text-primary">₹{{ recommendations.price_range.recommended|floatformat:0 }}</h5>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">Maximum Price</small>
+                                <h5 class="text-danger">₹{{ recommendations.price_range.max|floatformat:0 }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Timing -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Market Timing</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="bi bi-clock-history display-4 {% if recommendations.market_timing.action == 'buy' %}text-success{% elif recommendations.market_timing.action == 'wait' %}text-warning{% else %}text-danger{% endif %}"></i>
+                                <h5 class="mt-2">{{ recommendations.market_timing.action|title }}</h5>
+                                <p class="text-muted">{{ recommendations.market_timing.explanation }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alternative Properties -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Alternative Properties</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for alt in recommendations.alternatives %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card border-info">
+                                        <div class="card-body">
+                                            <h6>{{ alt.type }}</h6>
+                                            <p class="mb-1"><strong>Price:</strong> ₹{{ alt.price|floatformat:0 }}</p>
+                                            <p class="mb-1"><strong>Area:</strong> {{ alt.area }} sqft</p>
+                                            <p class="mb-0"><small class="text-muted">{{ alt.description }}</small></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Investment Analysis -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Investment Analysis</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <h4 class="text-primary">{{ recommendations.investment.roi }}%</h4>
+                                        <small class="text-muted">Expected ROI</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <h4 class="text-info">{{ recommendations.investment.appreciation }}%</h4>
+                                        <small class="text-muted">Annual Appreciation</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <h4 class="text-success">{{ recommendations.investment.rental_yield }}%</h4>
+                                        <small class="text-muted">Rental Yield</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <h4 class="text-warning">{{ recommendations.investment.risk_level }}</h4>
+                                        <small class="text-muted">Risk Level</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-brain display-1 text-muted"></i>
+                    <h4 class="mt-3">AI-Powered Price Recommendations</h4>
+                    <p class="text-muted">Get intelligent price suggestions based on market analysis, property features, and investment potential</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-graph-up text-primary" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Market Analysis</h6>
+                                    <small class="text-muted">Real-time market trends</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-piggy-bank text-success" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">ROI Calculator</h6>
+                                    <small class="text-muted">Investment returns</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-clock text-warning" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Market Timing</h6>
+                                    <small class="text-muted">Best time to buy/sell</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-house-heart text-info" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Alternatives</h6>
+                                    <small class="text-muted">Similar properties</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

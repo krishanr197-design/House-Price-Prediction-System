@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+
+        <div class="card shadow-lg border-0 fade-in-up">
+            <div class="card-body p-5">
+                
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 p-3 mb-3">
+                        <i class="bi bi-house-add display-4 text-primary"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">Predict House Price</h3>
+                    <p class="text-muted">Enter property details to get instant AI-powered price prediction</p>
+                </div>
+
+                {% if error %}
+                    <div class="alert alert-danger border-0 shadow-sm mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            {{ error }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        
+                        <!-- Property Details Section -->
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-3 text-primary">
+                                <i class="bi bi-house-heart me-2"></i>Property Details
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="area" name="area" placeholder="Area in sqft" required>
+                                <label for="area">
+                                    <i class="bi bi-rulers me-1"></i> Area (sqft)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="age" name="age" placeholder="Age of house" required>
+                                <label for="age">
+                                    <i class="bi bi-calendar3 me-1"></i> Age of House (years)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="bedrooms" name="bedrooms" placeholder="Number of bedrooms" required>
+                                <label for="bedrooms">
+                                    <i class="bi bi-door-open me-1"></i> Bedrooms
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="bathrooms" name="bathrooms" placeholder="Number of bathrooms" required>
+                                <label for="bathrooms">
+                                    <i class="bi bi-droplet me-1"></i> Bathrooms
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="floors" name="floors" placeholder="Number of floors" required>
+                                <label for="floors">
+                                    <i class="bi bi-building me-1"></i> Floors
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Additional Features Section -->
+                        <div class="col-12 mt-4">
+                            <h5 class="fw-bold mb-3 text-success">
+                                <i class="bi bi-gear me-2"></i>Additional Features
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-control" id="parking" name="parking">
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                                <label for="parking">
+                                    <i class="bi bi-car-front me-1"></i> Parking Available
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-control" id="location" name="location">
+                                    <option value="2">Urban</option>
+                                    <option value="1">Suburban</option>
+                                    <option value="0">Rural</option>
+                                </select>
+                                <label for="location">
+                                    <i class="bi bi-geo-alt me-1"></i> Location Type
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Model Selection Section -->
+                        <div class="col-12 mt-4">
+                            <h5 class="fw-bold mb-3 text-info">
+                                <i class="bi bi-cpu me-2"></i>Choose ML Model
+                            </h5>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating mb-4">
+                                <select class="form-control" id="model" name="model">
+                                    <option value="lr">Linear Regression</option>
+                                    <option value="rf">Random Forest</option>
+                                    <option value="gb">Gradient Boosting</option>
+                                    <option value="xgb">XGBoost</option>
+                                    <option value="svm">SVM</option>
+                                    <option value="nn">Neural Network</option>
+                                </select>
+                                <label for="model">
+                                    <i class="bi bi-robot me-1"></i> Select Prediction Model
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 pulse">
+                                <i class="bi bi-magic me-2"></i> Predict Price
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- Model Info Cards -->
+                <div class="row mt-5 g-3">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body p-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="bi bi-info-circle text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">Quick Tip</h6>
+                                        <small class="text-muted">Random Forest and XGBoost typically provide the most accurate predictions for house prices.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body p-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="bi bi-lightning text-warning"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">Fast Processing</h6>
+                                        <small class="text-muted">Get instant predictions powered by advanced machine learning algorithms.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .form-floating {
+        position: relative;
+    }
+    
+    .form-floating > .form-control {
+        height: calc(3.5rem + 2px);
+        line-height: 1.25;
+        padding: 1rem 0.75rem;
+    }
+    
+    .form-floating > label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        padding: 1rem 0.75rem;
+        pointer-events: none;
+        border: 1px solid transparent;
+        transform-origin: 0 0;
+        transition: opacity .1s ease-in-out,transform .1s ease-in-out;
+    }
+    
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        opacity: .65;
+        transform: scale(.85) translateY(-0.5rem) translateX(0.15rem);
+    }
+    
+    .form-floating > .form-control:focus ~ label::after,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label::after {
+        position: absolute;
+        inset: 1rem 0.375rem;
+        z-index: -1;
+        height: 1.5em;
+        content: "";
+        background-color: rgba(255,255,255,0.95);
+        border-radius: 0.25rem;
+    }
+    
+    .form-floating > .form-control:focus ~ label::after {
+        background-color: rgba(255,255,255,0.95);
+    }
+    
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23667eea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 16px 12px;
+        padding-right: 2.5rem;
+    }
+</style>
+
+{% endblock %}
